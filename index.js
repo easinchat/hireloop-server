@@ -17,9 +17,34 @@ async function run() {
     await client.connect();
     const database = client.db("hireloop_db");
     const jobCollection = database.collection("jobs");
-    app.post("/jobs", async (req, res) => {
+    const companyCollection = database.collection("companies");
+
+    app.post("/api/jobs", async (req, res) => {
       const job = req.body;
       const result = await jobCollection.insertOne(job);
+      res.send(result);
+    });
+
+    app.get("/api/jobs", async (req, res) => {
+      const query = {};
+      if (req.query.companyId) {
+        query.companyId = req.query.companyId;
+      }
+      if (req.query.status) {
+        query.status = req.query.status;
+      }
+      const cursor = jobCollection.find(query);
+      const result = await cursor.toArray();
+      res.send(result);
+    });
+
+    // companyCollection //
+
+    app.post("/api/companies", async (req, res) => {
+      const companyData = req.body;
+
+      const result = await companyCollection.insertOne(companyData);
+
       res.send(result);
     });
 
@@ -27,6 +52,7 @@ async function run() {
   } finally {
   }
 }
+
 run().catch(console.dir);
 
 app.get("/", (req, res) => {
