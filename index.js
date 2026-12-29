@@ -21,7 +21,8 @@ async function run() {
 
     app.post("/api/jobs", async (req, res) => {
       const job = req.body;
-      const result = await jobCollection.insertOne(job);
+      const newJob = { ...job, createAt: new Date() };
+      const result = await jobCollection.insertOne(newJob);
       res.send(result);
     });
 
@@ -38,11 +39,22 @@ async function run() {
       res.send(result);
     });
 
-    // companyCollection //
+    // company related apis //
+    app.get("/api/my/companies", async (req, res) => {
+      const query = {};
+      if (req.query.recuiterId) {
+        query.recuiterId = req.query.recuiterId;
+      }
+      const result = await companyCollection.findOne(query);
+      res.send(result);
+    });
 
     app.post("/api/companies", async (req, res) => {
-      const companyData = req.body;
-
+      const company = req.body;
+      const newCompany = {
+        ...company,
+        createdAt: new Date(),
+      };
       const result = await companyCollection.insertOne(companyData);
 
       res.send(result);
